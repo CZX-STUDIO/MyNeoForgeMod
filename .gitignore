@@ -1,0 +1,78 @@
+### Gradle ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+gradle-app.setting
+.gradletasknamecache
+# Gradle 本地守护进程/缓存文件
+*.gradle.kts.bak
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+.run/
+
+### Eclipse ###
+.apt_generated/
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+!**/src/**/bin/
+.metadata/
+
+### VS Code ###
+.vscode/
+*.code-workspace
+
+### Minecraft Modding (NeoForge / Forge) ###
+# 开发运行时生成的游戏目录（存档、配置、日志等）
+run/
+run-data/
+run-client/
+run-server/
+!**/src/**/run/
+# 数据生成缓存与本地 Maven 发布目录
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
+# 游戏与构建产生的日志
+logs/
+*.log
+
+### JVM / 调试产物 ###
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+*.jfr
+
+### 本地配置与密钥（请勿提交） ###
+local.properties
+*.local
+
+### 操作系统 ###
+# macOS
+.DS_Store
+.AppleDouble
+LSOverride
+._*
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+# Linux
+*~
+
+### WorkBuddy 本地数据 ###
+# 如需在多设备间版本化 .workbuddy 中的记忆，可删除下面这一行
+.workbuddy/

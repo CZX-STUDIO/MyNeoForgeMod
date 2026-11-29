@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        // BMCLAPI 国内镜像（同步 NeoForge Maven，含 moddev-config.json）
+        maven { url = 'https://bmclapi2.bangbang93.com/maven' }
+        mavenCentral()
+        // 国内直连此地址通常被 DNS 污染而超时；如需兜底可手动取消注释
+        // maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
