@@ -54,6 +54,22 @@ public class ExampleMod {
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
+    // 压缩面包：吃 1 个等价于吃 6 个原版面包。
+    // 原版面包 FoodProperties 为 nutrition=5、saturationModifier=0.6f，
+    // 故 6 个面包 = 30 点饥饿值 + 相同比例的饱和度（30 * 0.6f * 2 = 36 点隐藏饱和度）。
+    public static final DeferredItem<Item> COMPRESSED_BREAD = ITEMS.registerSimpleItem(
+            "compressed_bread",                 // 注册名 → 完整 id 为 examplemod:compressed_bread
+            new Item.Properties()               // 物品基础属性构建器（堆叠上限、耐久、稀有度等都在这里配）
+                    .food(new FoodProperties.Builder()   // 声明这是可食用物品，并配置食物属性
+                            // nutrition：恢复的饥饿值（半鸡腿为单位，20=满饱食度）。
+                            // 这里填 30 = 6 个面包(5)×6，注意可以超过 20，超出部分转化为“过量填充”。
+                            .nutrition(30)
+                            // saturationModifier：隐藏饱和度倍率，实际饱和度 = nutrition × 倍率 × 2。
+                            // 保持面包的 0.6f，使 30 饥饿对应的饱和度与 6 个面包完全一致。
+                            .saturationModifier(0.6f)
+                            // build()：结束食物属性配置，生成不可变 FoodProperties 传给 .food(...)
+                            .build()));
+
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.examplemod")) //The language key for the title of your CreativeModeTab
@@ -61,6 +77,7 @@ public class ExampleMod {
             .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
+                output.accept(COMPRESSED_BREAD.get()); // 把压缩面包也放进自定义创造标签页，方便调试时直接拿取
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
