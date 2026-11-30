@@ -7,6 +7,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -44,6 +46,8 @@ public class ExampleMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "examplemod" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    // 状态效果注册器：用于注册自定义的「伏特加后劲」效果（攻击伤害 +1）
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
 
     // Creates a new Block with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -70,6 +74,18 @@ public class ExampleMod {
                             // build()：结束食物属性配置，生成不可变 FoodProperties 传给 .food(...)
                             .build()));
 
+    // 伏特加：自定义可饮用物品，喝下获得「伏特加后劲」效果 10 秒（攻击伤害 +1）。
+    // ITEMS.register 是通用注册方法，接收一个 Supplier 工厂来构造自定义 Item 子类；
+    // stacksTo(1) 把堆叠上限设为 1（药水惯例，避免一次堆叠被当作多份饮用）。
+    public static final DeferredItem<VodkaItem> VODKA = ITEMS.register(
+            "vodka",                                  // 注册名 → 完整 id 为 examplemod:vodka
+            () -> new VodkaItem(new Item.Properties().stacksTo(1)));
+
+    // 伏特加后劲：自定义效果，攻击伤害 +1（原版力量 I 是 +3，不符合需求）
+    // BENEFICIAL = 有益效果，图标为蓝色；0xE8D8A0 = 淡金色粒子
+    public static final DeferredHolder<MobEffect, VodkaKickEffect> VODKA_KICK =
+            MOB_EFFECTS.register("vodka_kick", () -> new VodkaKickEffect(MobEffectCategory.BENEFICIAL, 0xE8D8A0));
+
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.examplemod")) //The language key for the title of your CreativeModeTab
@@ -78,6 +94,7 @@ public class ExampleMod {
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
                 output.accept(COMPRESSED_BREAD.get()); // 把压缩面包也放进自定义创造标签页，方便调试时直接拿取
+                output.accept(VODKA.get()); // 伏特加也放进自定义创造标签页
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -92,6 +109,8 @@ public class ExampleMod {
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
+        // Register the Deferred Register to the mod event bus so mob effects get registered
+        MOB_EFFECTS.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.

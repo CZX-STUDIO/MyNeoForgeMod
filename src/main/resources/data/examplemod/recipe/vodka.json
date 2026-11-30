@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "minecraft:wheat",
+    "B": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    "WWW",
+    "WWW",
+    "WBW"
+  ],
+  "result": {
+    "id": "examplemod:vodka",
+    "count": 1
+  }
+}
