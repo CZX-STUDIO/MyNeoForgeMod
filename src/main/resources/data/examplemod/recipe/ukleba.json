@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "examplemod:leba_embryo"
+  },
+  "result": {
+    "id": "examplemod:ukleba",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

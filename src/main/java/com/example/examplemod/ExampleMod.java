@@ -9,11 +9,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -48,6 +51,8 @@ public class ExampleMod {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     // 状态效果注册器：用于注册自定义的「伏特加后劲」效果（攻击伤害 +1）
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    // 实体类型注册器：用于注册点燃伏特加的投掷物实体
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
 
     // Creates a new Block with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -79,7 +84,47 @@ public class ExampleMod {
     // stacksTo(1) 把堆叠上限设为 1（药水惯例，避免一次堆叠被当作多份饮用）。
     public static final DeferredItem<VodkaItem> VODKA = ITEMS.register(
             "vodka",                                  // 注册名 → 完整 id 为 examplemod:vodka
-            () -> new VodkaItem(new Item.Properties().stacksTo(1)));
+            () -> new VodkaItem(new Item.Properties()
+                    .stacksTo(1)                      // 堆叠上限 1
+                    // craftRemainder：该物品被用于合成时「返还」的物品。
+                    // 参数 Items.GLASS_BOTTLE = 合成消耗伏特加后，在原网格留下一个空玻璃瓶。
+                    // 这与原版牛奶桶合成蛋糕后返还桶是同一机制，写在物品属性上而非配方 JSON 里。
+                    .craftRemainder(Items.GLASS_BOTTLE)));
+
+    // 点燃的伏特加：由「主手伏特加 + 副手打火石」右键转化而来，手持右键可投掷，
+    // 落地后在半径 7 格范围点火。stacksTo(1) 保证不可堆叠。
+    public static final DeferredItem<IgnitedVodkaItem> IGNITED_VODKA = ITEMS.register(
+            "ignited_vodka",
+            () -> new IgnitedVodkaItem(new Item.Properties().stacksTo(1)));
+
+    // 点燃伏特加的投掷物实体：MISC 类别（无 AI、无生物属性），碰撞箱 0.25×0.25。
+    public static final DeferredHolder<EntityType<?>, EntityType<IgnitedVodkaProjectile>> IGNITED_VODKA_PROJECTILE =
+            ENTITY_TYPES.register("ignited_vodka_projectile", () -> EntityType.Builder.<IgnitedVodkaProjectile>of(
+                            IgnitedVodkaProjectile::new, MobCategory.MISC)  // 显式类型实参，避免泛型推断失败
+                    .sized(0.25f, 0.25f)                                 // 宽/高，同雪球
+                    .clientTrackingRange(4)                              // 客户端同步距离
+                    .updateInterval(10)                                  // 位置更新频率(tick)
+                    .build("ignited_vodka_projectile"));                 // 实体注册名
+
+    // Ukleba：武器 + 食物双用途，独立实现（不继承 SwordItem）。
+    // 属性由 UklebaItem.createIronSwordAttributes() 自行构造，数值等同原版铁剑（伤害6/速度1.6）。
+    public static final DeferredItem<UklebaItem> UKLEBA = ITEMS.register(
+            "ukleba",
+            () -> new UklebaItem(new Item.Properties()
+                    .durability(250)                                    // 基础耐久 250，同铁剑
+                    .attributes(UklebaItem.createIronSwordAttributes())  // 武器属性：伤害6/速度1.6
+                    // 挂 food 组件：物品提示框会显示营养条，右键自动进入食用动画。
+                    // 营养 18 / 饱和倍率 0.6f = 3.6 个原版面包。
+                    // alwaysEdible()：饱食度满时也能吃（否则原版会拒绝，无法扣耐久）。
+                    .food(new FoodProperties.Builder()
+                            .nutrition(18)
+                            .saturationModifier(0.6f)
+                            .alwaysEdible()
+                            .build())));
+
+    // 勒巴胚胎：纯材料物品，无任何使用效果。
+    // registerSimpleItem 适合这种「只是个东西」的物品：不需要自定义类，只用基础属性。
+    public static final DeferredItem<Item> LEBA_EMBRYO = ITEMS.registerSimpleItem("leba_embryo");
 
     // 伏特加后劲：自定义效果，攻击伤害 +1（原版力量 I 是 +3，不符合需求）
     // BENEFICIAL = 有益效果，图标为蓝色；0xE8D8A0 = 淡金色粒子
@@ -95,6 +140,9 @@ public class ExampleMod {
                 output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
                 output.accept(COMPRESSED_BREAD.get()); // 把压缩面包也放进自定义创造标签页，方便调试时直接拿取
                 output.accept(VODKA.get()); // 伏特加也放进自定义创造标签页
+                output.accept(LEBA_EMBRYO.get()); // 勒巴胚胎材料放进自定义创造标签页
+                output.accept(UKLEBA.get()); // ukleba 双用途物品放进自定义创造标签页
+                output.accept(IGNITED_VODKA.get()); // 点燃的伏特加（也可直接拿投掷）
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -111,6 +159,8 @@ public class ExampleMod {
         CREATIVE_MODE_TABS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so mob effects get registered
         MOB_EFFECTS.register(modEventBus);
+        // Register the Deferred Register to the mod event bus so entity types get registered
+        ENTITY_TYPES.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.

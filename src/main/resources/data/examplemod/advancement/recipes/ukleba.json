@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_leba_embryo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "examplemod:leba_embryo"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_leba_embryo"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "examplemod:ukleba"
+    ]
+  }
+}

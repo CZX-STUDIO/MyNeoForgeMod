@@ -5,6 +5,9 @@
   "item.examplemod.compressed_bread": "Compressed Bread",
   "item.examplemod.vodka": "Vodka",
   "effect.examplemod.vodka_kick": "Vodka Kick",
+  "item.examplemod.leba_embryo": "Leba Embryo",
+  "item.examplemod.ukleba": "Ukleba",
+  "item.examplemod.ignited_vodka": "Ignited Vodka",
 
   "examplemod.configuration.title": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",

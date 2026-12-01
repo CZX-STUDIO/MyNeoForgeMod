@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:compressed_bread"
+    },
+    {
+      "item": "examplemod:vodka"
+    }
+  ],
+  "result": {
+    "id": "examplemod:leba_embryo",
+    "count": 1
+  }
+}

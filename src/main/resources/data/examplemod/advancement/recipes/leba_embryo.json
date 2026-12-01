@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_compressed_bread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "examplemod:compressed_bread"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_compressed_bread"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "examplemod:leba_embryo"
+    ]
+  }
+}

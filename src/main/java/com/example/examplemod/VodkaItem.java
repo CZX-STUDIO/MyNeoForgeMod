@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
@@ -53,6 +54,23 @@ public class VodkaItem extends Item {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        // 新增功能：主手拿着伏特加、副手拿着打火石时，右键把主手伏特加点燃，
+        // 转化为 ignited_vodka（不可堆叠），同时消耗打火石 1 点耐久。
+        // 只处理主手，避免副手右键时也触发转化。
+        if (hand == InteractionHand.MAIN_HAND
+                && player.getItemInHand(InteractionHand.OFF_HAND).is(Items.FLINT_AND_STEEL)) {
+            if (!level.isClientSide) {
+                ItemStack ignited = new ItemStack(ExampleMod.IGNITED_VODKA.get());
+                player.setItemInHand(InteractionHand.MAIN_HAND, ignited);
+
+                // 打火石损耗 1 点耐久，归零时自动销毁
+                ItemStack flint = player.getItemInHand(InteractionHand.OFF_HAND);
+                flint.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+            }
+            return InteractionResultHolder.consume(player.getItemInHand(hand));
+        }
+
+        // 普通情况：原逻辑，进入饮用状态
         // startUsingItem 会启动手持动画，并让 use 计时开始走
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(player.getItemInHand(hand));
