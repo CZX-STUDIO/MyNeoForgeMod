@@ -20,7 +20,7 @@ import net.minecraft.world.phys.HitResult;
 public class IgnitedVodkaProjectile extends ThrowableItemProjectile {
 
     /** 点火半径，单位格。以命中点为中心的水平圆盘范围。 */
-    private static final int FIRE_RADIUS = 7;
+    private static final int FIRE_RADIUS = 3;
 
     /** 允许的垂直落差，单位格。只在命中点 y ± 此值内寻找地表。 */
     private static final int HEIGHT_TOLERANCE = 1;
