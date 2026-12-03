@@ -1,0 +1,19 @@
+{
+  "itemGroup.examplemod": "示例模组标签页",
+  "block.examplemod.example_block": "示例方块",
+  "item.examplemod.example_item": "示例物品",
+  "item.examplemod.compressed_bread": "压缩面包",
+  "item.examplemod.vodka": "伏特加",
+  "effect.examplemod.vodka_kick": "伏特加后劲",
+  "item.examplemod.leba_embryo": "列巴胚胎",
+  "item.examplemod.ukleba": "大列巴",
+  "item.examplemod.ignited_vodka": "点燃的伏特加",
+
+  "examplemod.configuration.title": "示例模组配置",
+  "examplemod.configuration.section.examplemod.common.toml": "示例模组配置",
+  "examplemod.configuration.section.examplemod.common.toml.title": "示例模组配置",
+  "examplemod.configuration.items": "物品列表",
+  "examplemod.configuration.logDirtBlock": "记录泥土方块",
+  "examplemod.configuration.magicNumberIntroduction": "魔法数字文本",
+  "examplemod.configuration.magicNumber": "魔法数字"
+}

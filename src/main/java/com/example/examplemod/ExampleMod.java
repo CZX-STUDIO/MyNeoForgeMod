@@ -137,12 +137,12 @@ public class ExampleMod {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
+                // output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
                 output.accept(COMPRESSED_BREAD.get()); // 把压缩面包也放进自定义创造标签页，方便调试时直接拿取
                 output.accept(VODKA.get()); // 伏特加也放进自定义创造标签页
                 output.accept(LEBA_EMBRYO.get()); // 勒巴胚胎材料放进自定义创造标签页
                 output.accept(UKLEBA.get()); // ukleba 双用途物品放进自定义创造标签页
-                output.accept(IGNITED_VODKA.get()); // 点燃的伏特加（也可直接拿投掷）
+                // output.accept(IGNITED_VODKA.get()); // 点燃的伏特加（也可直接拿投掷）
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
